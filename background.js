@@ -4,6 +4,11 @@ if (typeof importScripts === "function" && typeof DWX === "undefined") {
 
 const OFFSCREEN_DOCUMENT = "offscreen.html";
 const api = globalThis.browser ?? globalThis.chrome;
+const TOAST_COLORS = Object.freeze({
+  success: "#5e0455",
+  spotify: "#16a34a",
+  error: "#dc2626"
+});
 
 async function ensureOffscreenDocument() {
   if (!api?.offscreen?.createDocument || !api.runtime.getContexts) return false;
@@ -156,12 +161,12 @@ function renderToast({ title, message, color }) {
   }, 2600);
 }
 
-async function showToast(tabId, title, message) {
+async function showToast(tabId, title, message, color = TOAST_COLORS.success) {
   try {
     await api.scripting.executeScript({
       target: { tabId },
       func: renderToast,
-      args: [{ title, message, color: "#5e0455" }]
+      args: [{ title, message, color }]
     });
     return true;
   } catch {
@@ -174,7 +179,7 @@ async function showErrorToast(tabId, title, message) {
     await api.scripting.executeScript({
       target: { tabId },
       func: renderToast,
-      args: [{ title, message, color: "#5e0455" }]
+      args: [{ title, message, color: TOAST_COLORS.error }]
     });
     return true;
   } catch {
@@ -195,16 +200,64 @@ async function showBadge(tabId, color) {
   setTimeout(() => api.action.setBadgeText({ tabId, text: "" }).catch(() => {}), 2200);
 }
 
-api.runtime.onInstalled.addListener(() => {
+async function copyCommandFor(classification, tabId, heading = "Command copied.") {
+  const [settings, platformInfo] = await Promise.all([
+    api.storage.sync.get(DWX.DEFAULTS),
+    api.runtime.getPlatformInfo()
+  ]);
+  const command = DWX.buildCommand(classification, settings, platformInfo.os);
+  await copyText(command, tabId);
+  await showToast(
+    tabId,
+    heading,
+    "Paste in your terminal to download",
+    classification.tool === "spotdl" ? TOAST_COLORS.spotify : TOAST_COLORS.success
+  );
+}
+
+const CONTEXT_MENU_IDS = Object.freeze({
+  settings: "open-settings",
+  copyLink: "copy-link-command"
+});
+
+async function registerContextMenus() {
+  await api.contextMenus.removeAll().catch(() => {});
   api.contextMenus.create({
-    id: "open-settings",
+    id: CONTEXT_MENU_IDS.settings,
     title: "Clasps settings",
     contexts: ["action"]
   });
-});
+  api.contextMenus.create({
+    id: CONTEXT_MENU_IDS.copyLink,
+    title: "Copy yt-dlp/spotdl command for this link",
+    contexts: ["link"]
+  });
+}
 
-api.contextMenus.onClicked.addListener((info) => {
-  if (info.menuItemId === "open-settings") api.runtime.openOptionsPage();
+api.runtime.onInstalled.addListener(registerContextMenus);
+
+api.contextMenus.onClicked.addListener(async (info, tab) => {
+  const tabId = tab?.id;
+  try {
+    if (info.menuItemId === CONTEXT_MENU_IDS.settings) {
+      api.runtime.openOptionsPage();
+      return;
+    }
+    if (info.menuItemId !== CONTEXT_MENU_IDS.copyLink) return;
+
+    const classification = DWX.classifyUrl(info.linkUrl || "");
+    if (!classification.supported) {
+      if (Number.isInteger(tabId)) {
+        await showErrorToast(tabId, "Clasps can’t use this link", classification.reason);
+      }
+      return;
+    }
+    await copyCommandFor(classification, tabId, "Link command copied.");
+  } catch (error) {
+    if (Number.isInteger(tabId)) {
+      await showErrorToast(tabId, "Clasps could not copy the command", error.message);
+    }
+  }
 });
 
 api.action.onClicked.addListener(async (tab) => {
@@ -216,18 +269,7 @@ api.action.onClicked.addListener(async (tab) => {
       return;
     }
 
-    const [settings, platformInfo] = await Promise.all([
-      api.storage.sync.get(DWX.DEFAULTS),
-      api.runtime.getPlatformInfo()
-    ]);
-    const command = DWX.buildCommand(classification, settings, platformInfo.os);
-    await copyText(command, tabId);
-    // await showBadge(tabId, "#22c55e");
-    await showToast(
-      tabId,
-      "Command copied.",
-      "Paste in your terminal to download"
-    );
+    await copyCommandFor(classification, tabId);
   } catch (error) {
     await showErrorToast(tabId, "Clasps could not copy the command", error.message);
   }

@@ -4,6 +4,7 @@ Click the toolbar icon to copy a ready-to-run download command for the current t
 
 - Normal pages → `yt-dlp` command (1080p default)
 - Spotify tracks/albums/playlists → `spotdl` command (M4A default)
+- Right-click a link → **Copy yt-dlp/spotdl command for this link** (works without opening it)
 
 ![Clasps icon](icons/icon-128.png)
 
