@@ -27,13 +27,13 @@
           <article id="download" class="card" aria-labelledby="mediaQualityTitle">
             <div class="card-heading">
               <div class="min-w-0">
-                <h2 id="mediaQualityTitle">Media Quality</h2>
-                <p>Video Is Capped at Your Selection; Audio Uses the Chosen Format.</p>
+                <h2 id="mediaQualityTitle">Download Settings</h2>
+                <p>Video Cap, Audio Format, and JavaScript Runtime.</p>
               </div>
             </div>
-            <div class="grid">
+            <div class="grid grid-3">
               <div class="field">
-                <label id="videoQualityLabel" for="videoQualityBtn">Maximum Video Quality</label>
+                <label id="videoQualityLabel" for="videoQualityBtn">Video Quality</label>
                 <div class="combo" data-combo="videoQuality">
                   <input type="hidden" id="videoQuality" name="videoQuality" value="1080">
                   <button type="button" id="videoQualityBtn" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="videoQualityLabel videoQualityBtnLabel" aria-describedby="videoQualityHint">
@@ -48,10 +48,10 @@
                     <li role="option" data-value="480" aria-selected="false"><span class="opt-main">480p</span><span class="opt-sub">SD · Smallest Size</span><svg class="check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
                   </ul>
                 </div>
-                <small id="videoQualityHint">Caps Video Height; Lower Saves Space.</small>
+                <small id="videoQualityHint">Caps Video Height.</small>
               </div>
               <div class="field">
-                <label id="audioFormatLabel" for="audioFormatBtn">Preferred Audio Format</label>
+                <label id="audioFormatLabel" for="audioFormatBtn">Audio Format</label>
                 <div class="combo" data-combo="audioFormat">
                   <input type="hidden" id="audioFormat" name="audioFormat" value="m4a">
                   <button type="button" id="audioFormatBtn" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="audioFormatLabel audioFormatBtnLabel" aria-describedby="audioFormatHint">
@@ -65,7 +65,24 @@
                     <li role="option" data-value="flac" aria-selected="false"><span class="opt-main">FLAC</span><span class="opt-sub">Lossless</span><svg class="check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
                   </ul>
                 </div>
-                <small id="audioFormatHint">Used for Audio Track Selection.</small>
+                <small id="audioFormatHint">Audio Track Codec.</small>
+              </div>
+              <div class="field">
+                <label id="jsRuntimeLabel" for="jsRuntimeBtn">JS Runtime</label>
+                <div class="combo" data-combo="jsRuntime">
+                  <input type="hidden" id="jsRuntime" name="jsRuntime" value="deno">
+                  <button type="button" id="jsRuntimeBtn" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="jsRuntimeLabel jsRuntimeBtnLabel" aria-describedby="jsRuntimeHint">
+                    <span class="combo-label" id="jsRuntimeBtnLabel">Deno — Recommended</span>
+                    <svg class="chev" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <ul class="combo-list" role="listbox" aria-labelledby="jsRuntimeLabel">
+                    <li role="option" data-value="deno" aria-selected="true"><span class="opt-main">Deno</span><span class="opt-sub">Recommended · 2.3+</span><svg class="check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+                    <li role="option" data-value="node" aria-selected="false"><span class="opt-main">Node</span><span class="opt-sub">22+</span><svg class="check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+                    <li role="option" data-value="quickjs" aria-selected="false"><span class="opt-main">QuickJS</span><span class="opt-sub">Any version</span><svg class="check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+                    <li role="option" data-value="bun" aria-selected="false"><span class="opt-main">Bun</span><span class="opt-sub">Deprecated · 1.2.11–1.3.14</span><svg class="check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+                  </ul>
+                </div>
+                <small id="jsRuntimeHint">YouTube JS Challenge Solver.</small>
               </div>
             </div>
           </article>
@@ -73,34 +90,101 @@
           <article class="card" aria-labelledby="saveLocationTitle">
             <div class="card-heading">
               <div class="min-w-0">
-                <h2 id="saveLocationTitle">Save Location</h2>
-                <p>Leave Blank to Use Your Operating System&rsquo;s Downloads Folder.</p>
+                <h2 id="saveLocationTitle">Location &amp; Naming</h2>
+                <p>Blank Folder Uses Your OS Downloads Folder.</p>
               </div>
             </div>
-            <div class="field">
-              <label for="downloadPath">Download Folder</label>
-              <input id="downloadPath" name="downloadPath" type="text" inputmode="text"
-                autocomplete="off" spellcheck="false" placeholder="~/Videos…"
-                aria-describedby="downloadPathHint downloadPathError">
-              <small id="downloadPathHint">Enter a folder path, for example <code translate="no">~/Videos</code> or <code translate="no">D:\Media</code>.</small>
-              <p id="downloadPathError" class="error" hidden></p>
+            <div class="grid">
+              <div class="field">
+                <label for="downloadPath">Download Folder</label>
+                <input id="downloadPath" name="downloadPath" type="text" inputmode="text"
+                  autocomplete="off" spellcheck="false" placeholder="~/Videos…"
+                  aria-describedby="downloadPathHint downloadPathError">
+                <small id="downloadPathHint">Example: <code translate="no">~/Videos</code> or <code translate="no">D:\Media</code></small>
+                <p id="downloadPathError" class="error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="filenameTemplate">Filename Template</label>
+                <input id="filenameTemplate" name="filenameTemplate" type="text" inputmode="text" required
+                  autocomplete="off" spellcheck="false" placeholder="%(title)s.%(ext)s…"
+                  aria-describedby="filenameTemplateHint filenameTemplateError">
+                <small id="filenameTemplateHint">Fields like <code translate="no">%(title)s.%(ext)s</code></small>
+                <p id="filenameTemplateError" class="error" hidden></p>
+              </div>
             </div>
           </article>
 
-          <article class="card" aria-labelledby="fileNamingTitle">
+          <article class="card" aria-labelledby="customCommandTitle">
             <div class="card-heading">
               <div class="min-w-0">
-                <h2 id="fileNamingTitle">File Naming</h2>
-                <p>Uses <span translate="no">yt-dlp</span> Output-Template Fields.</p>
+                <h2 id="customCommandTitle">Custom yt-dlp Command</h2>
+                <p>Use Your Own Command Instead of the Generated One.</p>
               </div>
             </div>
             <div class="field">
-              <label for="filenameTemplate">Filename Template</label>
-              <input id="filenameTemplate" name="filenameTemplate" type="text" inputmode="text" required
-                autocomplete="off" spellcheck="false" placeholder="%(title)s.%(ext)s…"
-                aria-describedby="filenameTemplateHint filenameTemplateError">
-              <small id="filenameTemplateHint">Requires a Template, for Example <code translate="no">%(title)s.%(ext)s</code>.</small>
-              <p id="filenameTemplateError" class="error" hidden></p>
+              <label class="toggle" for="useCustomCommand">
+                <input type="checkbox" id="useCustomCommand" name="useCustomCommand">
+                <span class="toggle-ui" aria-hidden="true"></span>
+                <span class="toggle-text">
+                  <span class="toggle-title">Use a custom yt-dlp command</span>
+                  <small>Replaces the generated <span translate="no">yt-dlp</span> command.</small>
+                </span>
+              </label>
+            </div>
+            <div class="field dependent" id="customCommandField">
+              <label for="customCommand">Command</label>
+              <input id="customCommand" name="customCommand" type="text" inputmode="text"
+                autocomplete="off" spellcheck="false" placeholder="yt-dlp --proxy socks5://127.0.0.1:1080 {url}"
+                aria-describedby="customCommandHint customCommandError">
+              <small id="customCommandHint">Replaces generated flags (runtime, quality, folder). Placeholders: <code translate="no">{url}</code>, <code translate="no">{output}</code>, <code translate="no">{filename}</code>. Cookies are added unless already set.</small>
+              <p id="customCommandError" class="error" hidden></p>
+            </div>
+          </article>
+
+          <article class="card" aria-labelledby="cookiesTitle">
+            <div class="card-heading">
+              <div class="min-w-0">
+                <h2 id="cookiesTitle">Browser Cookies</h2>
+                <p>Use Cookies for Signed-In or Restricted Media.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label class="toggle" for="useBrowserCookies">
+                <input type="checkbox" id="useBrowserCookies" name="useBrowserCookies">
+                <span class="toggle-ui" aria-hidden="true"></span>
+                <span class="toggle-text">
+                  <span class="toggle-title">Use cookies from a browser</span>
+                  <small>Adds <code translate="no">--cookies-from-browser</code> to the generated <span translate="no">yt-dlp</span> command.</small>
+                </span>
+              </label>
+            </div>
+            <div class="grid dependent" id="cookiesFields">
+              <div class="field">
+                <label id="cookiesBrowserLabel" for="cookiesBrowserBtn">Browser</label>
+                <div class="combo" data-combo="cookiesBrowser">
+                  <input type="hidden" id="cookiesBrowser" name="cookiesBrowser" value="chrome">
+                  <button type="button" id="cookiesBrowserBtn" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cookiesBrowserLabel cookiesBrowserBtnLabel" aria-describedby="cookiesBrowserHint">
+                    <span class="combo-label" id="cookiesBrowserBtnLabel">Chrome — Chromium</span>
+                    <svg class="chev" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <ul class="combo-list" role="listbox" aria-labelledby="cookiesBrowserLabel">
+                    <li role="option" data-value="chrome" aria-selected="true"><span class="opt-main">Chrome</span><span class="opt-sub">Chromium</span><svg class="check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+                    <li role="option" data-value="brave" aria-selected="false"><span class="opt-main">Brave</span><span class="opt-sub">Chromium</span><svg class="check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+                    <li role="option" data-value="zen" aria-selected="false"><span class="opt-main">Zen</span><span class="opt-sub">Firefox-based</span><svg class="check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+                    <li role="option" data-value="helium" aria-selected="false"><span class="opt-main">Helium</span><span class="opt-sub">Chromium-based</span><svg class="check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+                    <li role="option" data-value="firefox" aria-selected="false"><span class="opt-main">Firefox</span><span class="opt-sub">Gecko</span><svg class="check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+                  </ul>
+                </div>
+                <small id="cookiesBrowserHint">Zen/Helium use Firefox/Chromium engines.</small>
+              </div>
+              <div class="field">
+                <label for="cookiesProfile">Profile Folder <span class="optional">(optional)</span></label>
+                <input id="cookiesProfile" name="cookiesProfile" type="text" inputmode="text"
+                  autocomplete="off" spellcheck="false" placeholder="~/.config/google-chrome"
+                  aria-describedby="cookiesProfileHint cookiesProfileError">
+                <small id="cookiesProfileHint">Leave blank for the default profile.</small>
+                <p id="cookiesProfileError" class="error" hidden></p>
+              </div>
             </div>
           </article>
 
@@ -108,7 +192,7 @@
             <div class="card-heading">
               <div class="min-w-0">
                 <h2 id="previewTitle">Command Preview</h2>
-                <p>Updates Live as You Edit. Copy &amp; Paste Into Your Terminal.</p>
+                <p>Updates Live.</p>
               </div>
             </div>
             <div class="preview-box"><div class="preview-bar" aria-hidden="true"><i></i><i></i><i></i><span>Terminal</span></div><code id="commandPreview" class="break-words" translate="no">Loading…</code></div>

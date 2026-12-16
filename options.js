@@ -4,27 +4,58 @@ const status = document.querySelector("#status");
 const saveBtn = document.querySelector("#saveBtn");
 const dirtyBadge = document.querySelector("#dirtyBadge");
 const preview = document.querySelector("#commandPreview");
-const fields = ["videoQuality", "audioFormat", "downloadPath", "filenameTemplate"];
+const textFields = ["videoQuality", "audioFormat", "jsRuntime", "downloadPath", "filenameTemplate", "customCommand", "cookiesBrowser", "cookiesProfile"];
+const toggleFields = ["useCustomCommand", "useBrowserCookies"];
+const fields = [...textFields, ...toggleFields];
 const inputs = Object.fromEntries(fields.map((f) => [f, document.querySelector(`#${f}`)]));
 const overlay = document.querySelector("#confirmOverlay");
 const confirmCancel = document.querySelector("#confirmCancel");
 const confirmReset = document.querySelector("#confirmReset");
+const customCommandField = document.querySelector("#customCommandField");
+const cookiesFields = document.querySelector("#cookiesFields");
+const cookiesBrowserBtn = document.querySelector("#cookiesBrowserBtn");
+const cookiesProfileHint = document.querySelector("#cookiesProfileHint");
 
 let savedSnapshot = "";
 let isSaving = false;
+let currentOS = "linux";
 
-const snapshot = () => JSON.stringify(fields.map((f) => inputs[f].value));
+const snapshot = () => JSON.stringify([
+  ...textFields.map((f) => inputs[f].value),
+  ...toggleFields.map((f) => inputs[f].checked)
+]);
 const isDirty = () => snapshot() !== savedSnapshot;
 
 function setDirty() {
   dirtyBadge.hidden = !isDirty();
 }
 
+function isOn(field) {
+  return inputs[field].checked;
+}
+
+function syncToggles() {
+  const commandOn = isOn("useCustomCommand");
+  inputs.customCommand.disabled = !commandOn;
+  customCommandField.classList.toggle("is-disabled", !commandOn);
+
+  const cookiesOn = isOn("useBrowserCookies");
+  cookiesBrowserBtn.disabled = !cookiesOn;
+  inputs.cookiesProfile.disabled = !cookiesOn;
+  cookiesFields.classList.toggle("is-disabled", !cookiesOn);
+  if (!cookiesOn) closeAllCombos();
+}
+
 function fill(settings) {
-  fields.forEach((field) => {
-    inputs[field].value = settings[field] ?? "";
+  textFields.forEach((field) => {
+    inputs[field].value = settings[field] ?? DWX.DEFAULTS[field] ?? "";
+  });
+  toggleFields.forEach((field) => {
+    inputs[field].checked = settings[field] === true || settings[field] === "true";
   });
   syncCombos();
+  syncToggles();
+  updateCookiesHints();
   clearErrors();
   savedSnapshot = snapshot();
   setDirty();
@@ -40,9 +71,11 @@ function optionLabel(combo, value) {
 function syncCombos() {
   document.querySelectorAll(".combo").forEach((combo) => {
     const field = combo.dataset.combo;
-    const value = inputs[field].value || combo.querySelector('[role="option"]').dataset.value;
+    const options = [...combo.querySelectorAll('[role="option"]')];
+    let value = inputs[field].value || options[0].dataset.value;
+    if (!options.some((opt) => opt.dataset.value === value)) value = options[0].dataset.value;
     inputs[field].value = value;
-    combo.querySelectorAll('[role="option"]').forEach((opt) => {
+    options.forEach((opt) => {
       opt.setAttribute("aria-selected", String(opt.dataset.value === value));
     });
     combo.querySelector(".combo-label").textContent = optionLabel(combo, value);
@@ -154,7 +187,7 @@ function setError(field, message) {
 }
 
 function clearErrors() {
-  fields.forEach((f) => setError(f, ""));
+  textFields.forEach((f) => setError(f, ""));
 }
 
 function validate() {
@@ -176,17 +209,52 @@ function validate() {
     inputs.downloadPath.focus();
     return false;
   }
+  if (isOn("useCustomCommand")) {
+    const command = inputs.customCommand.value.trim();
+    if (!command) {
+      setError("customCommand", "Enter a yt-dlp Command, or Turn the Custom Command Option Off.");
+      inputs.customCommand.focus();
+      return false;
+    }
+    if (command.length > 1000) {
+      setError("customCommand", "Shorten the Command to 1000 Characters or Less.");
+      inputs.customCommand.focus();
+      return false;
+    }
+  }
+  if (isOn("useBrowserCookies") && inputs.cookiesProfile.value.trim().length > 1000) {
+    setError("cookiesProfile", "Shorten the Profile Folder to 1000 Characters or Less.");
+    inputs.cookiesProfile.focus();
+    return false;
+  }
   return true;
 }
 
 function currentSettings() {
-  return Object.fromEntries(fields.map((field) => [field, inputs[field].value.trim()]));
+  const settings = Object.fromEntries(textFields.map((field) => [field, inputs[field].value.trim()]));
+  toggleFields.forEach((field) => {
+    settings[field] = inputs[field].checked;
+  });
+  return settings;
+}
+
+function updateCookiesHints() {
+  const browser = DWX.BROWSERS[inputs.cookiesBrowser.value] || DWX.BROWSERS.chrome;
+  const osLabel = DWX.OS_LABELS[currentOS] || "your system";
+  const profile = browser.profiles[currentOS] || browser.profiles.linux;
+  inputs.cookiesProfile.placeholder = profile;
+
+  if (browser.requiresProfile) {
+    cookiesProfileHint.textContent = `${browser.label} profile folder — ${osLabel}: ${profile}`;
+  } else {
+    cookiesProfileHint.textContent = `Optional — ${browser.label} default on ${osLabel}: ${profile}`;
+  }
 }
 
 function renderPreview() {
   try {
     const fakeUrl = "https://example.com/watch?v=demo";
-    const cmd = DWX.buildCommand({ supported: true, tool: "yt-dlp", url: fakeUrl }, currentSettings(), "linux");
+    const cmd = DWX.buildCommand({ supported: true, tool: "yt-dlp", url: fakeUrl }, currentSettings(), currentOS);
     preview.textContent = cmd;
   } catch {
     preview.textContent = "Adjust Your Settings to Preview the Command…";
@@ -203,10 +271,19 @@ function flash(message) {
 }
 
 async function load() {
+  try {
+    const info = await api.runtime.getPlatformInfo();
+    if (info?.os) currentOS = info.os;
+  } catch {
+    // Fall back to Linux placeholders; the generated command still uses the
+    // real OS reported by the background script.
+  }
   fill(await api.storage.sync.get(DWX.DEFAULTS));
 }
 
 form.addEventListener("input", () => {
+  syncToggles();
+  updateCookiesHints();
   setDirty();
   renderPreview();
 });
